@@ -76,6 +76,16 @@ select{appearance:none;position:absolute;inset:0;width:100%;padding-left:44px;fo
 .bar{background:var(--card);padding:14px;justify-content:center;gap:14px;font-size:13px}
 .bar b{margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .bar button{white-space:nowrap;font-size:13px}
+.pagination{gap:6px;padding:7px}
+.pagination button{width:36px;height:36px;border-radius:9px}
+.pagination button:hover:not(:disabled),#fullscreen{background:var(--soft);color:var(--accent)}
+#fullscreen{margin-left:6px}
+#fullscreen:hover{box-shadow:inset 0 0 0 1px var(--border)}
+#viewer:not(.expanded) #fullscreen svg:last-child,#viewer.expanded #fullscreen svg:first-child,#viewer.expanded #close{display:none}
+body:has(#viewer.expanded){overflow:hidden}
+#viewer.expanded{position:fixed;inset:0;z-index:10;background:var(--bg);grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+#viewer.expanded .frame{container-type:size;min-height:0}
+#viewer.expanded #preview{width:min(100cqw,calc(100cqh * var(--page-ratio)));height:auto;max-height:100%}
 .frame{display:flex;align-items:center;justify-content:center;padding:14px;min-width:0;position:relative}
 .textLayer{position:absolute;overflow:clip;line-height:1;transform-origin:0 0;cursor:crosshair;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor) * var(--min-font-size));--min-font-size-inv:calc(1 / var(--min-font-size));text-size-adjust:none}
 .textLayer :is(span,br){position:absolute;white-space:pre;color:transparent;cursor:text;user-select:text;transform-origin:0 0;font-size:calc(var(--text-scale-factor) * var(--font-height,0px));transform:rotate(var(--rotate,0deg)) scaleX(var(--scale-x,1)) scale(var(--min-font-size-inv))}

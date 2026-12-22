@@ -1,4 +1,5 @@
 import '@fontsource-variable/manrope'
+import {Maximize,Minimize} from 'lucide'
 import {createIcons, CircleHelp,Moon,Sun,Upload,FileText,X,ChevronLeft,ChevronRight,SlidersHorizontal,RotateCcw,Pipette,ArrowLeftRight,Files,ChevronDown,Download,ShieldCheck} from 'lucide'
 import * as pdf from 'pdfjs-dist'
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
@@ -6,7 +7,7 @@ import {PDFDocument,rgb} from 'pdf-lib'
 import {createEditor} from './recolor.js'
 pdf.GlobalWorkerOptions.workerSrc=worker
 const $=id=>document.getElementById(id)
-const icons={CircleHelp,Moon,Sun,Upload,FileText,X,ChevronLeft,ChevronRight,SlidersHorizontal,RotateCcw,Pipette,ArrowLeftRight,Files,ChevronDown,Download,ShieldCheck}
+const icons={Maximize,Minimize,CircleHelp,Moon,Sun,Upload,FileText,X,ChevronLeft,ChevronRight,SlidersHorizontal,RotateCcw,Pipette,ArrowLeftRight,Files,ChevronDown,Download,ShieldCheck}
 function theme(dark){
  document.body.classList.toggle('dark',dark)
  $('theme').innerHTML='<i data-lucide="'+(dark?'sun':'moon')+'"></i>'
@@ -130,6 +131,34 @@ function fitLayer(){
  layer.style.setProperty('--total-scale-factor',rect.width/layer.dataset.pageWidth)
 }
 new ResizeObserver(fitLayer).observe(canvas)
+const viewer=$('viewer'), fullscreen=$('fullscreen')
+function setExpanded(expanded){
+ viewer.classList.toggle('expanded',expanded)
+ fullscreen.title=expanded?'Exit fullscreen':'Fullscreen preview'
+ fullscreen.setAttribute('aria-label',fullscreen.title)
+ for(const el of document.querySelectorAll('header, aside, #empty'))el.inert=expanded
+ requestAnimationFrame(fitLayer)
+}
+fullscreen.onclick=async()=>{
+ if(document.fullscreenElement===viewer){
+  await document.exitFullscreen()
+ }else if(viewer.classList.contains('expanded')){
+  setExpanded(false)
+ }else{
+  // Keep the viewport-sized preview on devices without native fullscreen.
+  setExpanded(true)
+  if(document.fullscreenEnabled){
+   try{await viewer.requestFullscreen()}catch{setExpanded(true)}
+  }
+ }
+}
+document.addEventListener('fullscreenchange',()=>setExpanded(document.fullscreenElement===viewer))
+document.addEventListener('keydown',event=>{
+ if(!viewer.classList.contains('expanded')||event.altKey||event.metaKey||event.ctrlKey)return
+ if(event.key==='Escape'&&!document.fullscreenElement)setExpanded(false)
+ if(event.key==='ArrowLeft')$('prev').click()
+ if(event.key==='ArrowRight')$('next').click()
+})
 async function showText(document,n){
  textLayer?.cancel()
  layer.replaceChildren()
@@ -166,6 +195,7 @@ async function render(document,n,scale){
 function display(n,pixels){
  page=n;source=pixels;original=false
  canvas.width=pixels.width;canvas.height=pixels.height
+ canvas.style.setProperty('--page-ratio',pixels.width/pixels.height)
  $('counter').textContent=page+' / '+doc.numPages
  $('prev').disabled=page===1;$('next').disabled=page===doc.numPages
  $('viewer').hidden=false;$('empty').hidden=true
