@@ -43,7 +43,11 @@
 <label for="scope">Apply to</label>
 <div class="field pages"><i data-lucide="files"></i><select id="scope"><option>All pages</option><option>Current page</option><option>Custom pages</option></select><i data-lucide="chevron-down"></i></div>
 <input hidden id="ranges" class="field" placeholder="e.g. 1, 3-5, 8" aria-label="Page numbers and ranges">
+<div class="actions">
 <button id="download" class="primary" disabled><i data-lucide="download"></i><span>Download PDF</span></button>
+<button id="print" disabled title="Print the PDF with current edits"><i data-lucide="printer"></i>Print</button>
+</div>
+<div id="printHelp" hidden role="status"><span>Print dialog didn't open?</span> <a id="openPrint" target="_blank" rel="noopener">Open PDF</a> and choose Print.</div>
 </div></aside></div>
 <div class="privacy"><i data-lucide="shield-check"></i><span>Files stay on your device. <span>All processing happens in your browser.</span></span></div>
 </main>

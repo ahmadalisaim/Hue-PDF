@@ -1,5 +1,5 @@
 import '@fontsource-variable/manrope'
-import {Maximize,Minimize} from 'lucide'
+import {Maximize,Minimize,Printer} from 'lucide'
 import {createIcons, CircleHelp,Moon,Sun,Upload,FileText,X,ChevronLeft,ChevronRight,SlidersHorizontal,RotateCcw,Pipette,ArrowLeftRight,Files,ChevronDown,Download,ShieldCheck} from 'lucide'
 import * as pdf from 'pdfjs-dist'
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
@@ -11,7 +11,7 @@ const icons={Maximize,Minimize,CircleHelp,Moon,Sun,Upload,FileText,X,ChevronLeft
 function theme(dark){
  document.body.classList.toggle('dark',dark)
  $('theme').innerHTML='<i data-lucide="'+(dark?'sun':'moon')+'"></i>'
- createIcons({icons})
+ createIcons({icons:{...icons,Printer}})
 }
 theme(localStorage.theme==='dark')
 $('theme').onclick=()=>{theme(!document.body.classList.contains('dark'));localStorage.theme=document.body.className}
@@ -26,7 +26,9 @@ $('help').onclick=()=>explain('How it works',`1. Choose a PDF or try the sample.
 
 2. Click the preview to pick the original color. Choose a new color using the swatch or type a hex code.
 
-3. Enable Text only to recolor matching text while keeping images, shapes and backgrounds unchanged. Select the pages to change, check the preview and download your PDF.
+3. Enable Text only to recolor matching text while keeping images, shapes and backgrounds unchanged. Select the pages to change, then download or print.
+
+Print uses the same edits as Download PDF. Choose which pages to print in the print dialog.
 
 Existing text stays selectable in the download. Vector graphics stay sharp at any zoom. Scanned text remains an image. Some special colors, gradients and image formats may stay unchanged.`)
 $('info').onclick=()=>explain('Color tolerance','At 0%, only exact matches change. Increase the slider to include nearby shades. At 100%, all supported colors are replaced.')
@@ -100,7 +102,8 @@ function refresh(){
  $('original').textContent=original?'Show result':'Show original'
  const apply=doc&&selected(page)
  $('ranges').setAttribute('aria-invalid',apply===null)
- $('download').disabled=!doc||busy||apply===null
+ $('print').disabled=$('download').disabled=!doc||busy||apply===null
+ if(printJob && printJob.key!==printKey())clearPrint()
  updatePreview(!original&&apply)
 }
 for(const id of ['a','b','tol','scope','ranges','textOnly'])$(id).oninput=()=>{original=false;refresh()}
@@ -205,7 +208,7 @@ function display(n,pixels){
 async function run(work){
  if(busy)return
  busy=true;document.querySelector('.layout').inert=true
- $('download').disabled=true
+ $('print').disabled=$('download').disabled=true
  try{await work()}catch(e){
  console.error(e)
  explain('Unable to process PDF',e.name==='PasswordException'?'Please choose an unlocked PDF.':'Check that the file is a valid, unlocked PDF and try again.')
@@ -224,6 +227,7 @@ function load(file){
  try{
   const next=await pending.promise
   first=await render(next,1,1.8)
+  clearPrint()
   task?.destroy();task=pending;doc=next;bytes=data
  }catch(error){pending.destroy();throw error}
  $('filename').textContent=file.name
@@ -233,6 +237,7 @@ function load(file){
 $('upload').onclick=()=>$('file').click()
 $('file').onchange=e=>{load(e.target.files[0]);e.target.value=''}
 $('close').onclick=()=>{
+ clearPrint()
  textLayer?.cancel()
  layer.replaceChildren()
  task.destroy();task=doc=bytes=source=null
@@ -265,19 +270,63 @@ $('sample').onclick=async()=>{
  }
  load(new File([await sample.save()],'Color studies.pdf'))
 }
-$('download').onclick=()=>run(async()=>{
+async function preparePDF(){
  const output=await PDFDocument.load(bytes,{updateMetadata:false})
  const edit=editor()
  let changes=0
  for(let n=1;n<=doc.numPages;n++){
   if(!selected(n))continue
-  $('download').querySelector('span').textContent='Processing '+n+' / '+doc.numPages
+  $('download').querySelector('span').textContent='Preparing '+n+' / '+doc.numPages
   if(await edit.apply(output.getPage(n-1)))changes++
  }
+ const data=changes?await output.save({updateFieldAppearances:false}):bytes
+ return {blob:new Blob([data],{type:'application/pdf'}),changes,skipped:edit.skipped}
+}
+$('download').onclick=()=>run(async()=>{
+ const {blob,changes,skipped}=await preparePDF()
  if(!changes){notice('No matching editable colors found. Try another color or increase tolerance.');return}
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([await output.save({updateFieldAppearances:false})],{type:'application/pdf'}))
+ a.href=URL.createObjectURL(blob)
  a.download=$('filename').textContent.replace(/\.pdf$/i,'')+'-recolored.pdf'
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
- notice('Updated '+changes+(changes===1?' page':' pages')+'.'+(edit.skipped?' Some content was left unchanged.':''))
+ notice('Updated '+changes+(changes===1?' page':' pages')+'.'+(skipped?' Some content was left unchanged.':''))
+})
+
+// Keep the native PDF available for the print dialog and mobile PDF viewers.
+let printJob
+function printKey(){
+ return JSON.stringify([page,$('scope').value,$('ranges').value,$('a').value,$('b').value,$('tol').value,$('textOnly').checked])
+}
+function clearPrint(){
+ if(!printJob)return
+ printJob.frame.remove()
+ URL.revokeObjectURL(printJob.url)
+ printJob=null
+ $('openPrint').removeAttribute('href')
+ $('printHelp').hidden=true
+}
+$('print').onclick=()=>run(async()=>{
+ clearPrint()
+ const {blob,changes,skipped}=await preparePDF()
+ const url=URL.createObjectURL(blob)
+ const frame=document.createElement('iframe')
+ printJob={url,frame,key:printKey()}
+ $('openPrint').href=url
+ const help=$('printHelp')
+ const status=help.querySelector('span')
+ const warning=!changes?'No matching colors. The PDF is unchanged. ':skipped?'Some content was left unchanged. ':''
+ status.textContent=warning+'Print dialog didn’t open?'
+ help.hidden=false
+ function fallback(){status.textContent=warning+'To print on this device,'}
+ if(navigator.pdfViewerEnabled===false){fallback();return}
+ frame.title='PDF for printing'
+ frame.tabIndex=-1
+ frame.style.cssText='position:fixed;left:-10000px;top:0;width:800px;height:1000px;border:0'
+ frame.onload=()=>{
+  if(printJob?.frame!==frame)return
+  try{frame.contentWindow.print()}catch{fallback()}
+ }
+ frame.onerror=fallback
+ frame.src=url
+ document.body.append(frame)
 })

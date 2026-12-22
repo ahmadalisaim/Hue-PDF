@@ -7,7 +7,7 @@
     "build":"vite build",
     "preview":"vite preview",
     "test":"node tests/shared.mjs && node tests/text-only.mjs",
-    "test:browser":"node tests/export.mjs && node tests/fullscreen.mjs"
+    "test:browser":"node tests/export.mjs && node tests/fullscreen.mjs && node tests/print.mjs"
   },
   "dependencies":{
     "@fontsource-variable/manrope":"^5.3.2",

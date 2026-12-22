@@ -69,7 +69,13 @@ hr{margin:24px 0;border:none;border-top:1px solid var(--line)}
 .pages svg:last-child{margin-left:auto}
 select{appearance:none;position:absolute;inset:0;width:100%;padding-left:44px;font-size:14px;font-weight:650}
 #ranges,#download{width:100%}
-#download{margin-top:27px}
+.actions{display:grid;grid-template-columns:1fr auto;gap:12px;margin-top:27px}
+#download{padding:0 10px;font-size:15px;gap:8px}
+#print{padding:0 19px;border:1px solid var(--border);border-radius:13px;color:var(--accent);font-size:15px}
+#print:hover:not(:disabled){background:var(--soft)}
+#printHelp{color:var(--muted);font-size:13px;line-height:1.55;margin-top:14px}
+#openPrint{color:var(--accent);font-weight:750}
+@media(max-width:390px){#print{padding:0 12px}.actions{gap:8px}#download{font-size:14px}}
 .privacy{justify-content:center;color:var(--muted);gap:8px;margin-top:25px;font-size:13px}
 .privacy svg{color:#249b77}
 @media(max-width:480px){
