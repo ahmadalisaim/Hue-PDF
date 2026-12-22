@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HuePDF · PDF Color Editor</title><link rel="icon" href="/Hue-PDF/mark.svg">  <script type="module" crossorigin src="/Hue-PDF/assets/index-B9Axbq4E.js"></script>
-  <link rel="stylesheet" crossorigin href="/Hue-PDF/assets/index-DHOgD-kl.css">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HuePDF · PDF Color Editor</title><link rel="icon" href="/Hue-PDF/mark.svg">  <script type="module" crossorigin src="/Hue-PDF/assets/index-DiVj_7DK.js"></script>
+  <link rel="stylesheet" crossorigin href="/Hue-PDF/assets/index-CWoYSrMX.css">
 </head>
 <body>
 <header><nav><strong><img src="/Hue-PDF/mark.svg" width="38" alt="">HuePDF</strong>
@@ -21,7 +21,12 @@
 <div hidden id="viewer">
 <div class="bar"><i data-lucide="file-text"></i><b id="filename"></b><button id="original">Show original</button><button id="close" aria-label="Remove PDF"><i data-lucide="x"></i></button></div>
 <div class="frame"><canvas id="preview" title="Click to sample a color"></canvas></div>
-<div class="bar"><button id="prev" aria-label="Previous page"><i data-lucide="chevron-left"></i></button><span id="counter"></span><button id="next" aria-label="Next page"><i data-lucide="chevron-right"></i></button></div>
+<div class="bar pagination">
+<button id="prev" aria-label="Previous page"><i data-lucide="chevron-left"></i></button>
+<span id="counter" aria-live="polite"></span>
+<button id="next" aria-label="Next page"><i data-lucide="chevron-right"></i></button>
+<button id="fullscreen" title="Fullscreen preview" aria-label="Fullscreen preview"><i data-lucide="maximize"></i><i data-lucide="minimize"></i></button>
+</div>
 </div>
 </section>
 <aside>
