@@ -72,6 +72,10 @@ select{appearance:none;position:absolute;inset:0;width:100%;padding-left:44px;fo
 #download{margin-top:27px}
 .privacy{justify-content:center;color:var(--muted);gap:8px;margin-top:25px;font-size:13px}
 .privacy svg{color:#249b77}
+@media(max-width:480px){
+ .privacy{flex-direction:column;text-align:center;line-height:1.6;gap:6px}
+ .privacy span span{display:block;text-wrap:balance}
+}
 #viewer{width:100%;display:grid;grid-template-rows:auto 1fr auto;height:100%;min-width:0}
 .bar{background:var(--card);padding:14px;justify-content:center;gap:14px;font-size:13px}
 .bar b{margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
